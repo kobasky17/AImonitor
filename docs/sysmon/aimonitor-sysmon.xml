@@ -1,0 +1,40 @@
+<!--
+  Configuración de ejemplo de Sysmon para probar la integración de red de AImonitor.
+  Úsala SOLO en un equipo de prueba que no tenga ya una configuración de Sysmon:
+  instalarla reemplaza la configuración activa. AImonitor nunca modifica Sysmon.
+
+  Registra:
+    1  ProcessCreate      (creación de procesos, con ProcessGuid y ParentProcessGuid)
+    3  NetworkConnect     (conexiones de red)
+    5  ProcessTerminate   (fin de procesos)
+    22 DnsQuery           (consultas DNS)
+  Un RuleGroup con onmatch="exclude" vacío registra todos los eventos de ese tipo.
+-->
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation>False</CheckRevocation>
+  <EventFiltering>
+    <RuleGroup name="Procesos" groupRelation="or">
+      <ProcessCreate onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="FinDeProcesos" groupRelation="or">
+      <ProcessTerminate onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="Red" groupRelation="or">
+      <NetworkConnect onmatch="exclude" />
+    </RuleGroup>
+    <RuleGroup name="Dns" groupRelation="or">
+      <DnsQuery onmatch="exclude" />
+    </RuleGroup>
+    <!-- Tipos ruidosos que esta prueba no necesita: include vacío = no registrar. -->
+    <RuleGroup name="SinRuido" groupRelation="or">
+      <ImageLoad onmatch="include" />
+    </RuleGroup>
+    <RuleGroup name="SinRuido2" groupRelation="or">
+      <FileCreate onmatch="include" />
+    </RuleGroup>
+    <RuleGroup name="SinRuido3" groupRelation="or">
+      <RegistryEvent onmatch="include" />
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
